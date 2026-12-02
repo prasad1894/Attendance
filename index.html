@@ -2125,7 +2125,13 @@ async function copyPresentees() {
         }
 
         return line.split(",")
-            .map(roll => roll.trim().slice(-2))
+            .map(roll => {
+                roll = roll.trim();
+
+                return roll === "238T1A4214"
+                    ? roll
+                    : roll.slice(-2);
+            })
             .join(", ");
     }).join("\n");
 
@@ -2178,7 +2184,13 @@ async function copyAbsentees() {
         }
 
         return line.split(",")
-            .map(roll => roll.trim().slice(-2))
+            .map(roll => {
+                roll = roll.trim();
+
+                return roll === "238T1A4214"
+                    ? roll
+                    : roll.slice(-2);
+            })
             .join(", ");
     }).join("\n");
 
@@ -2896,7 +2908,18 @@ function generateReport(){
                 .split(/,\s*/)
                 .map(roll => roll.trim())
                 .filter(Boolean)
-                .map(roll => roll.slice(-2))
+                .map(roll => {
+                    roll = roll.trim();
+
+                    const student = currentStudents.find(s =>
+                        s.roll === roll ||
+                        s.roll.slice(-2) === roll
+                    );
+
+                    return student && student.roll === "238T1A4214"
+                        ? student.roll
+                        : roll.slice(-10);
+                })
                 .join(", ");
 
         const lines = [
