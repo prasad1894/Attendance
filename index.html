@@ -2171,17 +2171,17 @@ async function shareOverallClassCount() {
             name.padEnd(13) +
             String(record.total).padStart(3) +
             String(record.absent).padStart(10) +
-            String(record.present).padStart(8)
+            String(record.present).padStart(13)
         );
     });
 
     rows.push("-".repeat(56));
 
     rows.push(
-        "Total".padEnd(18) +
+        "Total".padEnd(20) +
         String(totalStudents).padStart(3) +
         String(totalAbsent).padStart(10) +
-        String(totalPresent).padStart(8)
+        String(totalPresent).padStart(13)
     );
 
     const report =
