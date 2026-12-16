@@ -2168,9 +2168,9 @@ async function shareOverallClassCount() {
         const name = formatClassName(record.className);
 
         rows.push(
-            name.padEnd(15) +
+            name.padEnd(13) +
             String(record.total).padStart(3) +
-            String(record.absent).padStart(5) +
+            String(record.absent).padStart(10) +
             String(record.present).padStart(8)
         );
     });
@@ -2178,9 +2178,9 @@ async function shareOverallClassCount() {
     rows.push("-".repeat(56));
 
     rows.push(
-        "Total".padEnd(23) +
+        "Total".padEnd(18) +
         String(totalStudents).padStart(3) +
-        String(totalAbsent).padStart(5) +
+        String(totalAbsent).padStart(10) +
         String(totalPresent).padStart(8)
     );
 
