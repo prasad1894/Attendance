@@ -923,9 +923,7 @@ textarea{
         <option value="present">Mark Presentees</option>
     </select>
 
-    <button class="action copy-report" onclick="copyReport()">
-        Copy Report
-    </button>
+    
 
 </div>
 
@@ -985,6 +983,11 @@ Copy Report
 
 <button class="action copy-report" onclick="sendWhatsApp()">
 Send in WhatsApp
+</button>
+
+<button class="action" style="background:#128C7E;"
+        onclick="shareOverallClassCount()">
+    📊 Share Overall Class Count
 </button>
 
 <button class="action" style="background:#1565c0;" onclick="exportAttendanceExcel()">
@@ -2086,6 +2089,113 @@ function sendWhatsApp(){
     window.open(whatsappURL,"_blank");
 
 }
+
+
+async function shareOverallClassCount() {
+
+    const classOrder = [
+        "2nd Year CSM - A Sec",
+        "2nd Year CSM - B Sec",
+        "3rd Year CSM - A Sec",
+        "4th Year CSM - A Sec",
+        "4th Year CSM - B Sec"
+    ];
+
+    // Refresh attendance records from Google Sheets
+    const results = await Promise.allSettled(
+        classOrder.map(className =>
+            loadCloudAttendanceForClass(className)
+        )
+    );
+
+    const failedLoads = results.filter(
+        result => result.status === "rejected"
+    );
+
+    if (failedLoads.length) {
+        console.warn("Some class records could not be refreshed.");
+    }
+
+    // Get records for the selected date
+    const records = getRecordsForSelectedDate();
+
+    if (!records.length) {
+        alert("No saved attendance found for " +
+              getSelectedDateString() + ".");
+        return;
+    }
+
+    // Keep only one record per class
+    const uniqueRecords = new Map();
+
+    records.forEach(record => {
+        uniqueRecords.set(record.className, record);
+    });
+
+    const sortedRecords = [...uniqueRecords.values()].sort(
+        (a, b) =>
+            classOrder.indexOf(a.className) -
+            classOrder.indexOf(b.className)
+    );
+
+    // Calculate grand totals
+    const totalStudents = sortedRecords.reduce(
+        (sum, r) => sum + Number(r.total || 0), 0
+    );
+
+    const totalAbsent = sortedRecords.reduce(
+        (sum, r) => sum + Number(r.absent || 0), 0
+    );
+
+    const totalPresent = sortedRecords.reduce(
+        (sum, r) => sum + Number(r.present || 0), 0
+    );
+
+    // Format class names
+    const formatClassName = name =>
+        name.replace(" Year", "").replace(" Sec", "");
+
+    // Build WhatsApp report
+    const rows = [
+        "Class".padEnd(18) +
+        "Total".padStart(6) +
+        "Absent".padStart(8) +
+        "Present".padStart(9)
+    ];
+
+    sortedRecords.forEach(record => {
+
+        const name = formatClassName(record.className);
+
+        rows.push(
+            name.padEnd(18) +
+            String(record.total).padStart(6) +
+            String(record.absent).padStart(8) +
+            String(record.present).padStart(9)
+        );
+    });
+
+    rows.push("-".repeat(56));
+
+    rows.push(
+        "Total".padEnd(23) +
+        String(totalStudents).padStart(6) +
+        String(totalAbsent).padStart(8) +
+        String(totalPresent).padStart(9)
+    );
+
+    const report =
+    "*CSM BRANCH ATTENDANCE*\n" +
+    "*Date: " + getSelectedDateString() + "*\n\n" +
+    rows.map(row => row.replace(/\*/g, "")).join("\n");
+
+    // Open WhatsApp
+    const whatsappURL =
+        "https://wa.me/?text=" + encodeURIComponent(report);
+
+    window.open(whatsappURL, "_blank");
+}
+
 
 function getPresentees(){
 
