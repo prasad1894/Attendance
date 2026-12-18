@@ -2132,11 +2132,23 @@ async function shareOverallClassCount() {
         uniqueRecords.set(record.className, record);
     });
 
-    const sortedRecords = [...uniqueRecords.values()].sort(
-        (a, b) =>
-            classOrder.indexOf(a.className) -
-            classOrder.indexOf(b.className)
-    );
+    const sortedRecords = [...uniqueRecords.values()].sort((a, b) => {
+
+        const getYear = name => {
+            const match = name.match(/[1-4]/);
+            return match ? Number(match[0]) : 99;
+        };
+    
+        const getSection = name => {
+            const match = name.match(/-\s*([A-C])\s*Sec/i);
+            return match ? match[1].charCodeAt(0) : 99;
+        };
+    
+        return (
+            getYear(a.className) - getYear(b.className) ||
+            getSection(a.className) - getSection(b.className)
+        );
+    });
 
     // Calculate grand totals
     const totalStudents = sortedRecords.reduce(
